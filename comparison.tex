@@ -1,0 +1,272 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{amssymb}
+
+% --- Colors ---
+\definecolor{accent}{HTML}{6366F1}
+\definecolor{pass}{HTML}{10B981}
+\definecolor{fail}{HTML}{EF4444}
+\definecolor{warn}{HTML}{F59E0B}
+\definecolor{dimtext}{HTML}{71717A}
+\definecolor{bgdark}{HTML}{18181B}
+
+% --- Hyperlinks ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    urlcolor=accent,
+    citecolor=accent,
+}
+
+% --- Header/Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{dimtext}{\small MergeFlow — Architecture vs. Implementation}}
+\fancyhead[R]{\textcolor{dimtext}{\small March 2026}}
+\fancyfoot[C]{\textcolor{dimtext}{\small \thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Title Styling ---
+\titleformat{\section}{\Large\bfseries\color{accent}}{}{0em}{}[\vspace{-0.5em}\textcolor{accent}{\rule{\textwidth}{0.5pt}}]
+\titleformat{\subsection}{\large\bfseries}{}{0em}{}
+
+% --- Custom Commands ---
+\newcommand{\pass}{\textcolor{pass}{\checkmark}}
+\newcommand{\fail}{\textcolor{fail}{$\times$}}
+\newcommand{\partial}{\textcolor{warn}{$\circ$}}
+\newcommand{\statbox}[3]{%
+    \begin{tikzpicture}
+        \node[draw=accent, rounded corners=4pt, inner sep=8pt, minimum width=3.2cm, align=center] {
+            {\large\bfseries\color{accent}#1}\\[2pt]
+            {\small #2}\\[1pt]
+            {\footnotesize\color{dimtext}#3}
+        };
+    \end{tikzpicture}%
+}
+
+\begin{document}
+
+% ============================================
+% TITLE
+% ============================================
+\begin{center}
+    {\Huge\bfseries\color{accent} Architecture vs. Implementation}\\[6pt]
+    {\large Comparing the 26-agent vision with the live 10-agent MCP pipeline}\\[16pt]
+    \statbox{10/26}{Agents}{38\% coverage}
+    \hfill
+    \statbox{7/14}{Phases}{50\% coverage}
+    \hfill
+    \statbox{143}{Tests}{18 files}
+    \hfill
+    \statbox{56\%}{Overall}{Progress}
+\end{center}
+
+\vspace{1em}
+
+% ============================================
+\section{Headline Numbers}
+% ============================================
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{l X X c}
+\toprule
+\textbf{Dimension} & \textbf{Architecture (Vision)} & \textbf{MCP Pipeline (Live)} & \textbf{Coverage} \\
+\midrule
+Agents & 26 across 7 teams & 10 across 3 tiers & \textbf{38\%} \\
+Pipeline Phases & 14 (Phase 0--13) & 7 effective phases & \textbf{50\%} \\
+Tests & 477 (v1 codebase) & 143 (18 test files) & --- \\
+DB tables & 15 (PostgreSQL) & Supabase MCP ROM + In-memory & \textbf{20\%} \\
+External APIs & 6 & 4 (OpenRouter, Firecrawl, Ahrefs, Supabase) & \textbf{67\%} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================
+\section{Agent Comparison: 10 / 26 Implemented}
+% ============================================
+
+\subsection{\pass\ Implemented (10 agents)}
+
+\begin{longtable}{l l l l}
+\toprule
+\textbf{MCP Agent} & \textbf{Architecture Equivalent} & \textbf{Team} & \textbf{Status} \\
+\midrule
+\endhead
+\textbf{SIMON} & Simon (Strategic Orchestrator) & Orchestration & \pass\ Orchestrates + QA \\
+\textbf{REMA} & --- (new) & Research & \pass\ Research manager \\
+\textbf{TORA} & Keyword Strategist + Data Intel & SEO & \pass\ Topic research \\
+\textbf{KERA} & Keyword Strategist & SEO & \pass\ Keyword intelligence \\
+\textbf{CORA} & SERP Optimization Analyst & SEO & \pass\ Competitor research \\
+\textbf{PUBLO} & --- (new) & SEO & \pass\ Cannibalization check \\
+\textbf{COCR} & Editorial Manager & Editorial & \pass\ Content coordinator \\
+\textbf{DRAFTR} & Structure Architect & Editorial & \pass\ 600-800w draft \\
+\textbf{BLOCO} & 5 writing agents combined & Editorial & \pass\ Expands to 1500-2000w \\
+\textbf{HUGO} & Technical SEO Engineer & SEO/Export & \pass\ HTML/SEO \\
+\bottomrule
+\end{longtable}
+
+\subsection{\fail\ Not Implemented (16 agents)}
+
+\begin{longtable}{l l l}
+\toprule
+\textbf{Architecture Agent} & \textbf{Team} & \textbf{Gap Impact} \\
+\midrule
+\endhead
+Clarity Engineer & Editorial & \textcolor{fail}{No readability optimization} \\
+Flow Editor & Editorial & \textcolor{fail}{No coherence checks} \\
+Marketing Manager & Marketing & \textcolor{fail}{No conversion strategy} \\
+ICP Specialist & Marketing & \textcolor{warn}{Handled via prompt context} \\
+Conversion Strategist & Marketing & \textcolor{fail}{No CTA optimization} \\
+Persuasion Psychologist & Marketing & \textcolor{fail}{No cognitive bias application} \\
+Bias Architect & Marketing & \textcolor{fail}{No framing/anchoring} \\
+Image Manager + 4 agents & Image & \textcolor{fail}{VICO + FICO prompts exist} \\
+Validation Manager + 3 & Validation & \textcolor{warn}{SIMON QA partially covers} \\
+Data Intelligence Agent & Data & \textcolor{fail}{No GSC/analytics} \\
+\bottomrule
+\end{longtable}
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{\small\textbf{Design choice:} The MCP pipeline consolidates roles. SIMON = orchestration + QA (replacing 5 validation agents). BLOCO = 5 writing agents. Fewer LLM calls, less specialization.}}
+\end{center}
+
+% ============================================
+\section{Phase Comparison: 7 / 14 Covered}
+% ============================================
+
+\begin{longtable}{c l l c}
+\toprule
+\textbf{Phase} & \textbf{Description} & \textbf{MCP Equivalent} & \textbf{Status} \\
+\midrule
+\endhead
+0 & Session Init & \texttt{createDebateSession()} & \pass \\
+1 & Knowledge Retrieval & Supabase MCP + Firecrawl $\to$ Brand DNA & \pass \\
+2 & Keyword Selection & 4-agent Debate Loop & \pass \\
+3 & SERP \& GEO Intel & TORA + CORA in Debate Propose & \pass \\
+4 & Strategic Roundtable & REMA Synthesize + SIMON Resolve & \pass \\
+5 & Outline Construction & COCR content brief & \partial \\
+6 & SEO/GEO Blueprint & --- & \fail \\
+7 & Image Concepts & --- & \fail \\
+8 & Draft Creation & DRAFTR $\to$ BLOCO & \pass \\
+9 & Image Generation & --- & \fail \\
+10 & Optimization Round & SIMON QA loop (max 3 iters) & \pass \\
+11 & Validation Gate & SIMON QA (single reviewer) & \partial \\
+12 & JSON Export & --- & \fail \\
+13 & Webflow Publish & --- & \fail \\
+\bottomrule
+\end{longtable}
+
+% ============================================
+\section{Infrastructure Comparison}
+% ============================================
+
+\begin{longtable}{l l l c}
+\toprule
+\textbf{Component} & \textbf{Architecture} & \textbf{MCP Pipeline} & \textbf{Status} \\
+\midrule
+\endhead
+LLM Provider & Anthropic Claude & OpenRouter (3 tiers) & \partial \\
+Search API & SerpAPI + Firecrawl & Firecrawl search + scrape & \pass \\
+Knowledge Base & pgvector embeddings & Supabase MCP ROM + file cache & \pass \\
+Session Store & PostgreSQL (15 tables) & In-memory + persistence & \partial \\
+Image Gen & Gemini 2.5 Flash & Not connected & \fail \\
+CMS Publishing & Webflow API & --- & \fail \\
+Dashboard & Express + SSE & Express + SSE & \pass \\
+Debate Engine & 4-step structured & 4-step parallel + resolution & \pass \\
+Brand Intelligence & --- & Brand DNA + selective injection & \pass \\
+Token Optimization & --- & 6 strategies ($\sim$31\% reduction) & \pass \\
+Multi-tenant & --- & Each brand provides MCP URL & \pass \\
+\bottomrule
+\end{longtable}
+
+% ============================================
+\section{What MCP Pipeline Added (Not in Architecture)}
+% ============================================
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Feature} & \textbf{Description} \\
+\midrule
+Supabase MCP ROM & Multi-tenant knowledge retrieval via JSON-RPC HTTP \\
+Brand DNA Extraction & LLM-powered brand voice/positioning from scraped content \\
+Selective Brand Injection & Each agent gets only relevant brand fields \\
+REMA & Research Manager --- consolidates all research outputs \\
+PUBLO & Cannibalization checker --- prevents keyword overlap \\
+BLOCO & 2-step expansion: 600w $\to$ 1500-2000w \\
+Real-time SSE Dashboard & Session history, Brand DNA tab, timeline, HTML preview \\
+Ahrefs Integration & Keyword metrics with graceful degradation \\
+Token Optimization & 6 strategies: scrape cap, compression, tier routing \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================
+\section{Summary Scorecard}
+% ============================================
+
+\begin{center}
+\begin{tikzpicture}
+    % Architecture bar
+    \fill[accent!20] (0,0.8) rectangle (12,1.4);
+    \fill[accent] (0,0.8) rectangle (12,1.4);
+    \node[right] at (12.2, 1.1) {\small Architecture 100\%};
+    
+    % MCP bar
+    \fill[accent!20] (0,0) rectangle (12,0.6);
+    \fill[accent] (0,0) rectangle (6.72,0.6);
+    \node[right] at (12.2, 0.3) {\small MCP Pipeline 56\%};
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.5em}
+
+\begin{table}[h!]
+\centering
+\begin{tabularx}{\textwidth}{l c X}
+\toprule
+\textbf{Category} & \textbf{Score} & \textbf{Notes} \\
+\midrule
+Core Orchestration & 5/5 & Debate Engine, QA loop, session state \\
+Research \& SERP & 5/5 & Firecrawl + Ahrefs + Supabase ROM \\
+Brand Intelligence & 4/5 & Brand DNA + selective injection + multi-tenant \\
+Content Creation & 4/5 & DRAFTR $\to$ BLOCO $\to$ SIMON QA \\
+Image Generation & 1/5 & Prompts exist (VICO + FICO), not wired \\
+Validation & 2/5 & SIMON QA replaces 4 dedicated auditors \\
+Publishing & 1/5 & HUGO HTML, FLOWY prompt exists \\
+Database & 3/5 & Supabase MCP ROM + file cache \\
+Marketing Intel & 0/5 & No conversion/persuasion agents \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================
+\section{Biggest Gaps to Close}
+% ============================================
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Image pipeline (VICO $\to$ FICO)} --- Prompts ready, needs wiring + Gemini API
+    \item \textbf{Webflow publishing (FLOWY)} --- Prompt ready, needs API credentials
+    \item \textbf{Dedicated validation agents} --- Currently single SIMON QA vs. 4 auditors
+    \item \textbf{Marketing team} (6 agents) --- No equivalent in MCP pipeline
+    \item \sout{Knowledge retrieval (ROM)} --- \textcolor{pass}{\textbf{Done}} via Supabase MCP HTTP
+    \item \sout{Brand intelligence} --- \textcolor{pass}{\textbf{Done}} via Brand DNA + selective injection
+\end{enumerate}
+
+\end{document}

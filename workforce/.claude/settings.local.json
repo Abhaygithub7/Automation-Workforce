@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx vitest run:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(curl:*)",
+      "Bash(pkill:*)",
+      "Bash(gh repo view:*)",
+      "Bash(npx tsc:*)"
+    ]
+  }
+}

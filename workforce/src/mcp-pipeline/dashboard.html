@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Pipeline Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-2: rgba(255, 255, 255, 0.06);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(139, 92, 246, 0.4);
+      --text: #e4e4e7;
+      --text-dim: #71717a;
+      --text-muted: #52525b;
+      --info: #3b82f6;
+      --warn: #eab308;
+      --success: #22c55e;
+      --error: #ef4444;
+      --accent: #8b5cf6;
+      --accent-dim: rgba(139, 92, 246, 0.15);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 30% 20%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(59, 130, 246, 0.04) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Layout */
+    .app {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      border-right: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-header h2 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .session-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.5rem;
+    }
+
+    .session-item {
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-bottom: 0.25rem;
+    }
+
+    .session-item:hover {
+      background: var(--surface-hover);
+    }
+
+    .session-item.active {
+      background: var(--accent-dim);
+      border: 1px solid var(--border-active);
+    }
+
+    .session-topic {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 0.25rem;
+    }
+
+    .session-meta {
+      display: flex;
+      gap: 0.5rem;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    .session-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .session-status .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .dot.approved {
+      background: var(--success);
+    }
+
+    .dot.failed {
+      background: var(--error);
+    }
+
+    .dot.running {
+      background: var(--info);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .no-sessions {
+      padding: 2rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      padding: 1.5rem 2rem 0;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--info));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.375rem;
+    }
+
+    .header p {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+
+    /* Input bar */
+    .input-bar {
+      margin: 1.25rem 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      gap: 0.625rem;
+      align-items: end;
+      backdrop-filter: blur(20px);
+    }
+
+    .field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .field label {
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .field input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.75rem;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .field input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .run-btn {
+      background: linear-gradient(135deg, var(--accent), var(--info));
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 1.25rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s, transform 0.1s;
+      min-height: 34px;
+    }
+
+    .run-btn:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .run-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .run-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Status bar */
+    .status-bar {
+      display: none;
+      align-items: center;
+      gap: 0.625rem;
+      margin: 0 2rem 1rem;
+      padding: 0.625rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.75rem;
+    }
+
+    .status-bar.visible {
+      display: flex;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .status-dot.running {
+      background: var(--info);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .status-dot.done {
+      background: var(--success);
+    }
+
+    .status-dot.failed {
+      background: var(--error);
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+      }
+
+      50% {
+        opacity: 0.7;
+        box-shadow: 0 0 0 6px rgba(59, 130, 246, 0);
+      }
+    }
+
+    .status-text {
+      color: var(--text-dim);
+      flex: 1;
+    }
+
+    .status-timer {
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Content area */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 2rem 2rem;
+    }
+
+    /* Agent timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .agent-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.625rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      animation: slideIn 0.25s ease-out;
+      transition: border-color 0.2s;
+      font-size: 0.75rem;
+    }
+
+    .agent-card:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .agent-card.warn-card {
+      border-left: 3px solid var(--warn);
+    }
+
+    .agent-card.error-card {
+      border-left: 3px solid var(--error);
+    }
+
+    .agent-card.success-card {
+      border-left: 3px solid var(--success);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .agent-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .agent-icon.info {
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .agent-icon.warn {
+      background: rgba(234, 179, 8, 0.12);
+    }
+
+    .agent-icon.success {
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .agent-icon.error {
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .agent-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .agent-name {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.75rem;
+    }
+
+    .agent-msg {
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.7rem;
+      margin-top: 1px;
+    }
+
+    .agent-time {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Output panel */
+    .output-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: none;
+    }
+
+    .output-panel.visible {
+      display: block;
+    }
+
+    .output-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .output-tab {
+      padding: 0.625rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--text-dim);
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .output-tab:hover {
+      color: var(--text);
+    }
+
+    .output-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-badge {
+      font-size: 0.6rem;
+      padding: 0.125rem 0.375rem;
+      border-radius: 999px;
+      margin-left: 0.375rem;
+      font-weight: 500;
+    }
+
+    .tab-badge.approved {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+    }
+
+    .tab-badge.failed {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--error);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .draft-content {
+      padding: 1rem;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      max-height: 500px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: var(--text-dim);
+    }
+
+    .html-preview {
+      padding: 0;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .html-preview iframe {
+      width: 100%;
+      min-height: 500px;
+      border: none;
+      background: white;
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+
+    .critique-list {
+      padding: 1rem;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .critique-entry {
+      padding: 0.5rem 0.75rem;
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.375rem;
+      font-size: 0.75rem;
+    }
+
+    .critique-entry .iter-label {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state .emoji {
+      font-size: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .empty-state p {
+      font-size: 0.8rem;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 3px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+
+      .input-bar {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <!-- Sidebar: Session History -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>📋 Session History</h2>
+      </div>
+      <div class="session-list" id="sessionList">
+        <div class="no-sessions" id="noSessions">No sessions yet.<br>Run a pipeline to see history.</div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="main">
+      <div class="header">
+        <h1>⚡ MCP Pipeline Dashboard</h1>
+        <p>10-agent AI debate engine · Firecrawl Search · OpenRouter</p>
+      </div>
+
+      <div class="input-bar">
+        <div class="field" style="flex: 2;">
+          <label>Topic</label>
+          <input type="text" id="topic" placeholder="e.g. AI video commerce trends 2026" />
+        </div>
+        <div class="field">
+          <label>Company Domain</label>
+          <input type="text" id="domain" placeholder="e.g. vyrill.com (optional)" />
+        </div>
+        <div class="field">
+          <label>Target ICP</label>
+          <input type="text" id="icp" placeholder="e.g. CMOs" value="B2B decision-makers" />
+        </div>
+        <div class="field" style="flex: 2;">
+          <label>Supabase MCP URL <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+          <input type="text" id="supabaseMcpUrl" placeholder="https://mcp.supabase.com/mcp?project_ref=..." />
+        </div>
+        <button class="run-btn" id="runBtn" onclick="startPipeline()">▶ Run</button>
+      </div>
+
+      <div class="status-bar" id="statusBar">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="status-text" id="statusText">Initializing...</span>
+        <span class="status-timer" id="statusTimer">0s</span>
+      </div>
+
+      <div class="content-area">
+        <div class="timeline" id="timeline">
+          <div class="empty-state" id="emptyState">
+            <div class="emoji">🧠</div>
+            <p>Enter a topic and click Run to start the 9-agent pipeline</p>
+          </div>
+        </div>
+
+        <div class="output-panel" id="outputPanel">
+          <div class="output-tabs">
+            <button class="output-tab active" onclick="switchTab('markdown')">📄 Markdown<span class="tab-badge"
+                id="statusBadge"></span></button>
+            <button class="output-tab" onclick="switchTab('html')">🌐 HTML Preview</button>
+            <button class="output-tab" onclick="switchTab('brandDna')">🧬 Brand DNA</button>
+            <button class="output-tab" onclick="switchTab('critique')">📋 QA Log</button>
+          </div>
+          <div class="tab-content active" id="tab-markdown">
+            <div class="draft-content" id="draftContent"></div>
+          </div>
+          <div class="tab-content" id="tab-html">
+            <div class="html-preview" id="htmlPreview"></div>
+          </div>
+          <div class="tab-content" id="tab-critique">
+            <div class="critique-list" id="critiqueList"></div>
+          </div>
+          <div class="tab-content" id="tab-brandDna">
+            <div class="brand-dna-content" id="brandDnaContent"
+              style="padding:1rem;font-size:0.8rem;color:var(--text-dim);">No Brand DNA discovered yet. Provide a
+              Company Domain to enable.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LEVEL_ICONS = { info: 'ℹ️', warn: '⚠️', success: '✅', error: '❌' };
+    const LEVEL_CLASS = { warn: 'warn-card', error: 'error-card', success: 'success-card' };
+    let timerInterval = null;
+    let startTime = null;
+
+    // Load session history on page load
+    loadSessions();
+
+    function startPipeline() {
+      const topic = document.getElementById('topic').value.trim();
+      const targetIcp = document.getElementById('icp').value.trim();
+      const companyDomain = document.getElementById('domain').value.trim() || undefined;
+      if (!topic) { document.getElementById('topic').focus(); return; }
+
+      // Reset UI
+      const timeline = document.getElementById('timeline');
+      const statusBar = document.getElementById('statusBar');
+      const outputPanel = document.getElementById('outputPanel');
+      const runBtn = document.getElementById('runBtn');
+
+      timeline.innerHTML = '';
+      statusBar.classList.add('visible');
+      outputPanel.classList.remove('visible');
+      runBtn.disabled = true;
+      runBtn.textContent = '⏳ Running...';
+
+      document.getElementById('statusDot').className = 'status-dot running';
+      document.getElementById('statusText').textContent = 'Pipeline starting...';
+
+      // Timer
+      startTime = Date.now();
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const min = Math.floor(elapsed / 60);
+        const sec = elapsed % 60;
+        document.getElementById('statusTimer').textContent = min > 0 ? `${min}m ${sec}s` : `${sec}s`;
+      }, 1000);
+
+      // SSE via fetch + streaming reader
+      fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, targetIcp, companyDomain, supabaseMcpUrl: document.getElementById('supabaseMcpUrl').value.trim() || undefined }),
+      }).then(response => {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        function processChunk(chunk) {
+          buffer += chunk;
+          const lines = buffer.split('\n');
+          buffer = lines.pop();
+          let currentEvent = '';
+          for (const line of lines) {
+            if (line.startsWith('event: ')) {
+              currentEvent = line.slice(7);
+            } else if (line.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(line.slice(6));
+                handleEvent(currentEvent, data);
+              } catch (e) { }
+            }
+          }
+        }
+
+        function read() {
+          reader.read().then(({ done, value }) => {
+            if (done) { finish(); return; }
+            processChunk(decoder.decode(value, { stream: true }));
+            read();
+          }).catch(() => finish());
+        }
+        read();
+      }).catch(err => {
+        document.getElementById('statusText').textContent = 'Connection failed: ' + err.message;
+        document.getElementById('statusDot').className = 'status-dot failed';
+        finish();
+      });
+    }
+
+    function handleEvent(event, data) {
+      if (event === 'agent') {
+        addAgentCard(data);
+        document.getElementById('statusText').textContent = `${data.agent} — ${data.message}`;
+      } else if (event === 'complete') {
+        showResult(data);
+        loadSessions(); // refresh sidebar
+      } else if (event === 'error') {
+        document.getElementById('statusText').textContent = '❌ ' + data.message;
+        document.getElementById('statusDot').className = 'status-dot failed';
+      }
+    }
+
+    function addAgentCard(data) {
+      const timeline = document.getElementById('timeline');
+      const card = document.createElement('div');
+      const extraClass = LEVEL_CLASS[data.level] || '';
+      card.className = `agent-card ${extraClass}`;
+
+      const now = new Date();
+      const time = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const icon = LEVEL_ICONS[data.level] || 'ℹ️';
+      const iterTag = data.iteration ? ` · iter ${data.iteration}` : '';
+
+      card.innerHTML = `
+        <div class="agent-icon ${data.level}">${icon}</div>
+        <div class="agent-info">
+          <div class="agent-name">${data.agent}${iterTag}</div>
+          <div class="agent-msg">${data.message}</div>
+        </div>
+        <span class="agent-time">${time}</span>
+      `;
+      timeline.appendChild(card);
+      if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function showResult(data) {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+
+      if (data.status === 'approved') {
+        statusDot.className = 'status-dot done';
+        statusText.textContent = `✅ Approved · ${data.iterations} iter · ${elapsed}s`;
+      } else {
+        statusDot.className = 'status-dot failed';
+        statusText.textContent = `❌ Failed · ${data.iterations} iters · ${elapsed}s`;
+      }
+
+      // Show output panel
+      const panel = document.getElementById('outputPanel');
+      const badge = document.getElementById('statusBadge');
+      const draftContent = document.getElementById('draftContent');
+      const htmlPreview = document.getElementById('htmlPreview');
+      const critiqueList = document.getElementById('critiqueList');
+
+      badge.className = 'tab-badge ' + data.status;
+      badge.textContent = data.status === 'approved' ? '✅' : '❌';
+
+      // Markdown tab
+      draftContent.textContent = data.draft || 'No draft generated.';
+
+      // HTML tab
+      if (data.htmlOutput) {
+        const iframe = document.createElement('iframe');
+        iframe.srcdoc = data.htmlOutput;
+        htmlPreview.innerHTML = '';
+        htmlPreview.appendChild(iframe);
+      } else {
+        htmlPreview.innerHTML = '<div style="padding:1rem;color:#71717a;font-size:0.8rem">No HTML output (HUGO not triggered)</div>';
+      }
+
+      // Critique tab
+      critiqueList.innerHTML = '';
+      if (data.critiqueLog && data.critiqueLog.length > 0) {
+        data.critiqueLog.forEach(c => {
+          const entry = document.createElement('div');
+          entry.className = 'critique-entry';
+          const icon = c.passed ? '✅' : '❌';
+          const reasons = c.reasons?.length > 0 ? ` — ${c.reasons.join('; ')}` : '';
+          entry.innerHTML = `<span class="iter-label">${icon} Iter ${c.iteration}</span>${reasons}`;
+          critiqueList.appendChild(entry);
+        });
+      } else {
+        critiqueList.innerHTML = '<div style="padding:1rem;color:#71717a;font-size:0.8rem">No QA iterations recorded.</div>';
+      }
+
+      // Brand DNA tab
+      const brandDnaContent = document.getElementById('brandDnaContent');
+      if (data.brandDna) {
+        const b = data.brandDna;
+        brandDnaContent.innerHTML = `
+          <div style="display:grid;gap:0.75rem;">
+            <div><strong style="color:var(--accent)">${b.brandName}</strong> · <span style="color:var(--text-dim)">${b.domain}</span></div>
+            <div><strong>Positioning:</strong> ${b.positioning}</div>
+            <div><strong>Voice:</strong> ${b.brandVoice}</div>
+            <div><strong>ICPs:</strong> ${(b.icps || []).join(', ')}</div>
+            <div><strong>Advantages:</strong> ${(b.competitiveAdvantage || []).join(', ')}</div>
+            <div><strong>Past Blog Topics:</strong> ${(b.pastBlogTopics || []).join(', ') || 'None found'}</div>
+            <div><strong>Keyword Opportunities:</strong> ${(b.keywordOpportunities || []).map(k => k.keyword).join(', ') || 'None'}</div>
+            ${b.blogCount ? `<div><strong>📊 ROM Blogs Found:</strong> <span style="color:var(--accent)">${b.blogCount}</span> existing blogs from Supabase</div>` : ''}
+          </div>
+        `;
+      }
+
+      panel.classList.add('visible');
+      switchTab('markdown');
+      finish();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.output-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      const tabEl = document.getElementById('tab-' + tabName);
+      if (tabEl) tabEl.classList.add('active');
+      const btn = document.querySelector(`[onclick="switchTab('${tabName}')"]`);
+      if (btn) btn.classList.add('active');
+    }
+
+    function finish() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      const btn = document.getElementById('runBtn');
+      btn.disabled = false;
+      btn.textContent = '▶ Run';
+    }
+
+    // --- Session History ---
+
+    async function loadSessions() {
+      try {
+        const res = await fetch('/api/sessions');
+        const sessions = await res.json();
+        const list = document.getElementById('sessionList');
+        const noSessions = document.getElementById('noSessions');
+
+        if (sessions.length === 0) {
+          if (noSessions) noSessions.style.display = 'block';
+          return;
+        }
+
+        if (noSessions) noSessions.style.display = 'none';
+        // Keep existing items and add new ones
+        list.innerHTML = '';
+        sessions.forEach(s => {
+          const item = document.createElement('div');
+          item.className = 'session-item';
+          item.onclick = () => loadSession(s.id);
+          const statusIcon = s.status === 'approved' ? 'approved' :
+            s.status === 'failed' ? 'failed' : 'running';
+          const time = new Date(s.createdAt).toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
+          item.innerHTML = `
+            <div class="session-topic">${s.topic}</div>
+            <div class="session-meta">
+              <span class="session-status"><span class="dot ${statusIcon}"></span>${s.status}</span>
+              <span>${s.iterations} iter</span>
+              <span>${time}</span>
+            </div>
+          `;
+          list.appendChild(item);
+        });
+      } catch (e) { }
+    }
+
+    async function loadSession(id) {
+      try {
+        const res = await fetch(`/api/sessions/${id}`);
+        const data = await res.json();
+        // Populate the output panel with the saved session
+        showResult({
+          status: data.status,
+          iterations: data.iterations,
+          draft: data.draft,
+          htmlOutput: data.htmlOutput,
+          critiqueLog: data.critiqueLog,
+        });
+
+        // Highlight sidebar
+        document.querySelectorAll('.session-item').forEach(i => i.classList.remove('active'));
+        event.target.closest('.session-item')?.classList.add('active');
+
+        // Update status bar
+        const statusBar = document.getElementById('statusBar');
+        statusBar.classList.add('visible');
+        document.getElementById('statusDot').className = 'status-dot ' + (data.status === 'approved' ? 'done' : 'failed');
+        document.getElementById('statusText').textContent = `${data.topic} — ${data.status}`;
+        document.getElementById('statusTimer').textContent = `${data.iterations} iter`;
+      } catch (e) { }
+    }
+  </script>
+</body>
+
+</html>

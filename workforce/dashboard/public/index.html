@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Blog Workforce — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --bg-hover: #F5F2EE;
+      --bg-active: #FFF9F0;
+      --border: #E8E4DF;
+      --border-light: #F0ECE7;
+      --text-primary: #1A1714;
+      --text-secondary: #6B6560;
+      --text-muted: #9C9590;
+      --text-description: #4A4540;
+      --accent: #D4740A;
+      --accent-light: #FFF3E0;
+      --accent-bg: #FFFAF5;
+      --green: #1B7D3A;
+      --green-light: #E8F5E9;
+      --green-bg: #F1F9F2;
+      --red: #C62828;
+      --red-light: #FFEBEE;
+      --yellow: #E6A817;
+      --yellow-light: #FFF8E1;
+      --radius: 10px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.05), 0 1px 4px rgba(0,0,0,0.03);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .header {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-card);
+    }
+
+    .header h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+    }
+
+    .header .tag {
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--green-light);
+      color: var(--green);
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Controls */
+    .controls {
+      padding: 14px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+    }
+
+    .controls label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .controls input[type="text"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      width: 180px;
+      transition: border-color 0.15s;
+    }
+
+    .controls input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(212, 116, 10, 0.08);
+    }
+
+    .toggle {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .toggle button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 16px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .toggle button:hover {
+      color: var(--text-secondary);
+      background: var(--bg-hover);
+    }
+
+    .toggle button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .mode-select {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .mode-select button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 16px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-select button:hover {
+      color: var(--text-secondary);
+      background: var(--bg-hover);
+    }
+
+    .mode-select button.active {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .run-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 7px 22px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.2px;
+    }
+
+    .run-btn:hover { background: #c06a09; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .run-btn:active { transform: translateY(0); }
+    .run-btn:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* Main layout */
+    .main {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      height: calc(100vh - 115px);
+    }
+
+    /* Current step banner */
+    .current-step-banner {
+      display: none;
+      padding: 16px 20px;
+      background: var(--accent-bg);
+      border-bottom: 1px solid rgba(212, 116, 10, 0.12);
+    }
+
+    .current-step-banner.visible {
+      display: block;
+    }
+
+    .current-step-banner .banner-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .current-step-banner .banner-text {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      font-weight: 400;
+    }
+
+    /* Pipeline */
+    .pipeline {
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      background: var(--bg-card);
+    }
+
+    .pipeline-header {
+      padding: 18px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+      z-index: 2;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .pipeline-header h2 {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .pipeline-header .phase-counter {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .phase {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-light);
+      transition: all 0.2s ease;
+      cursor: default;
+    }
+
+    .phase:last-child {
+      border-bottom: none;
+    }
+
+    .phase-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .phase-indicator {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+      background: var(--bg-card);
+    }
+
+    .phase-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .phase-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.15s;
+      line-height: 1.3;
+    }
+
+    .phase-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .phase-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .phase-type-tag {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--text-muted);
+    }
+
+    /* Phase description */
+    .phase-description {
+      margin-top: 8px;
+      margin-left: 38px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-description);
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .phase.in-progress .phase-description,
+    .phase.active-detail .phase-description {
+      max-height: 100px;
+      opacity: 1;
+    }
+
+    /* Phase states */
+    .phase.pending .phase-indicator {
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .phase.pending .phase-name {
+      color: var(--text-muted);
+    }
+
+    .phase.in-progress {
+      background: var(--accent-light);
+      border-left: 3px solid var(--accent);
+      padding-left: 17px;
+    }
+
+    .phase.in-progress .phase-indicator {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    .phase.in-progress .phase-name {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 116, 10, 0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(212, 116, 10, 0); }
+    }
+
+    .phase.complete {
+      background: var(--bg-card);
+    }
+
+    .phase.complete .phase-indicator {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+
+    .phase.complete .phase-name {
+      color: var(--green);
+    }
+
+    .phase.failed {
+      background: var(--red-light);
+    }
+
+    .phase.failed .phase-indicator {
+      border-color: var(--red);
+      background: var(--red);
+      color: #fff;
+    }
+
+    .phase.failed .phase-name {
+      color: var(--red);
+    }
+
+    /* Context panel */
+    .context-panel {
+      padding: 0;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+
+    .context-header {
+      padding: 18px 24px 12px;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 2;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .context-header h2 {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .context-body {
+      padding: 12px 24px 24px;
+    }
+
+    .context-empty {
+      color: var(--text-muted);
+      font-size: 14px;
+      text-align: center;
+      padding: 48px 24px;
+      line-height: 1.6;
+    }
+
+    .context-empty .empty-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+      opacity: 0.3;
+    }
+
+    .context-slot {
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      animation: slideIn 0.3s ease;
+      background: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .context-slot-header {
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      transition: background 0.1s;
+    }
+
+    .context-slot-header:hover {
+      background: var(--bg-hover);
+    }
+
+    .context-slot-header .arrow {
+      font-size: 10px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    .context-slot.collapsed .arrow {
+      transform: rotate(-90deg);
+    }
+
+    .context-slot-body {
+      padding: 10px 14px;
+      font-size: 12px;
+      font-family: 'DM Sans', monospace;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-secondary);
+      max-height: 300px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border-light);
+      background: var(--bg);
+    }
+
+    .context-slot.collapsed .context-slot-body {
+      display: none;
+    }
+
+    /* Agent attribution in context slot header */
+    .context-slot-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .context-slot-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .attribution {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .attribution .agent-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .agent-pill {
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .agent-pill.tier-1 {
+      background: #FFF3E0;
+      border-color: rgba(212, 116, 10, 0.2);
+      color: var(--accent);
+    }
+
+    .agent-pill.tier-2 {
+      background: var(--green-light);
+      border-color: rgba(27, 125, 58, 0.2);
+      color: var(--green);
+    }
+
+    .agent-pill.automated {
+      background: var(--bg);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .slot-tokens {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* Status bar */
+    .status-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 32px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.03);
+    }
+
+    .status-bar .status-text {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .status-bar .status-text.running { color: var(--accent); }
+    .status-bar .status-text.completed { color: var(--green); }
+    .status-bar .status-text.failed { color: var(--red); }
+
+    .status-bar .version {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .token-total {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .token-total .label {
+      color: var(--text-muted);
+    }
+
+    .token-total .count {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .token-total.has-tokens .count {
+      color: var(--accent);
+    }
+
+    /* Progress bar */
+    .progress-track {
+      position: fixed;
+      bottom: 38px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border-light);
+      z-index: 10;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.4s ease;
+      border-radius: 0 2px 2px 0;
+    }
+
+    .progress-fill.complete {
+      background: var(--green);
+    }
+
+    .progress-fill.failed {
+      background: var(--red);
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>AI Blog Workforce</h1>
+    <span class="tag">477 tests passing</span>
+  </div>
+
+  <div class="controls">
+    <label>Client</label>
+    <input type="text" id="clientId" value="demo-client" placeholder="client-id">
+
+    <label>Provider</label>
+    <div class="toggle" id="providerToggle">
+      <button class="active" data-value="fake">Simulated</button>
+      <button data-value="real">Live AI</button>
+    </div>
+
+    <label>Mode</label>
+    <div class="mode-select" id="modeToggle">
+      <button class="active" data-value="new_blog">New Blog</button>
+      <button data-value="content_refresh">Refresh</button>
+    </div>
+
+    <button class="run-btn" id="runBtn">Run Pipeline</button>
+  </div>
+
+  <div class="main">
+    <div class="pipeline" id="pipeline">
+      <div class="pipeline-header">
+        <h2>Pipeline Steps</h2>
+        <span class="phase-counter" id="phaseCounter"></span>
+      </div>
+      <div class="current-step-banner" id="currentStepBanner">
+        <div class="banner-label">Currently working on</div>
+        <div class="banner-text" id="bannerText"></div>
+      </div>
+      <div id="phaseList"></div>
+    </div>
+    <div class="context-panel" id="contextPanel">
+      <div class="context-header">
+        <h2>What the system produced</h2>
+      </div>
+      <div class="context-body">
+        <div class="context-empty" id="contextEmpty">
+          <div class="empty-icon">&#9998;</div>
+          Hit "Run Pipeline" to watch the blog creation process unfold step by step.
+        </div>
+        <div id="contextSlots"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="status-bar">
+    <span class="status-text" id="statusText">Ready</span>
+    <div class="token-total" id="tokenTotal">
+      <span class="label">Total tokens</span>
+      <span class="count" id="tokenCount">—</span>
+    </div>
+    <span class="version">workforce v0.1.0</span>
+  </div>
+
+  <script>
+    // --- Phase descriptions: plain English for each step ---
+    const PHASE_DESCRIPTIONS = {
+      new_blog: {
+        0: 'Setting up a fresh blog writing session and loading the client profile.',
+        1: 'Pulling in everything we know about this brand — voice, values, audience, and positioning.',
+        2: 'Choosing the best keyword to target and figuring out what readers actually want to know.',
+        3: 'Analyzing what currently ranks on Google to find gaps and opportunities.',
+        4: 'Our AI team debates strategy — deciding a unique angle, tone, and who this blog speaks to.',
+        5: 'Building the blog structure — headings, sections, and narrative flow — before any writing starts.',
+        6: 'Locking in SEO details: meta title, description, schema markup, and link strategy.',
+        7: 'Planning what images the blog needs and describing exactly what they should look like.',
+        8: 'Writing the full first draft of the blog post based on everything decided so far.',
+        9: 'Creating the images using AI, based on the approved visual concepts.',
+        10: 'Reviewing and refining the draft for readability, SEO strength, and brand consistency.',
+        11: 'Running quality checks — verifying links, SEO scores, readability, and content guidelines.',
+        12: 'Packaging the final blog into a structured format ready for the website.',
+        13: 'Publishing the finished blog directly to the client\'s Webflow site.',
+      },
+      content_refresh: {
+        0: 'Setting up a session to refresh and improve an existing blog post.',
+        1: 'Pulling in the latest brand knowledge to inform the refresh.',
+        2: 'Checking current search rankings to see what\'s changed since the blog was published.',
+        3: 'Deciding what needs updating — new data, improved positioning, or better structure.',
+        4: 'Rewriting the sections that need improvement while keeping what already works.',
+        5: 'Fine-tuning the refreshed content for better search and reader performance.',
+        6: 'Running quality checks on the updated content before publishing.',
+        7: 'Packaging the refreshed blog for the website.',
+      },
+    };
+
+    // Agent ID → human-readable name + tier
+    const AGENT_META = {
+      'simon': { name: 'Simon', tier: 1 },
+      'seo-manager': { name: 'SEO Manager', tier: 1 },
+      'editorial-manager': { name: 'Editorial Manager', tier: 1 },
+      'marketing-manager': { name: 'Marketing Manager', tier: 1 },
+      'image-manager': { name: 'Image Manager', tier: 1 },
+      'keyword-strategist': { name: 'Keyword Strategist', tier: 2 },
+      'data-intelligence-agent': { name: 'Data Intelligence', tier: 2 },
+      'serp-optimization-analyst': { name: 'SERP Analyst', tier: 2 },
+      'structure-architect': { name: 'Structure Architect', tier: 2 },
+      'icp-specialist': { name: 'ICP Specialist', tier: 2 },
+      'differentiation-strategist': { name: 'Differentiation Strategist', tier: 2 },
+      'visual-opportunity-analyzer': { name: 'Visual Opportunity', tier: 2 },
+      'visual-concept-designer': { name: 'Visual Designer', tier: 2 },
+      'technical-seo-engineer': { name: 'Technical SEO', tier: 2 },
+      'clarity-engineer': { name: 'Clarity Engineer', tier: 2 },
+      'flow-editor': { name: 'Flow Editor', tier: 2 },
+      'conversion-strategist': { name: 'Conversion Strategist', tier: 2 },
+      'bias-architect': { name: 'Bias Architect', tier: 2 },
+    };
+
+    // Human-readable context slot names
+    const CONTEXT_LABELS = {
+      retrievedKnowledge: 'Brand Knowledge',
+      keywordCluster: 'Keyword & Intent',
+      serpInsights: 'Search Competitor Insights',
+      differentiationAngle: 'Unique Angle',
+      readabilityTarget: 'Readability Settings',
+      icpStyleBrief: 'Audience Profile',
+      outline: 'Blog Outline',
+      seoBlueprint: 'SEO Blueprint',
+      imageConcepts: 'Image Plans',
+      draft: 'Blog Draft',
+      generatedImages: 'Generated Images',
+      validationResult: 'Quality Check Results',
+      blogJson: 'Final Blog Package',
+      publishResult: 'Publish Status',
+    };
+
+    const providerToggle = document.getElementById('providerToggle');
+    const modeToggle = document.getElementById('modeToggle');
+    const runBtn = document.getElementById('runBtn');
+    const clientIdInput = document.getElementById('clientId');
+    const phaseList = document.getElementById('phaseList');
+    const contextSlots = document.getElementById('contextSlots');
+    const contextEmpty = document.getElementById('contextEmpty');
+    const statusText = document.getElementById('statusText');
+    const phaseCounter = document.getElementById('phaseCounter');
+    const currentStepBanner = document.getElementById('currentStepBanner');
+    const bannerText = document.getElementById('bannerText');
+    const progressFill = document.getElementById('progressFill');
+    const tokenCount = document.getElementById('tokenCount');
+    const tokenTotal = document.getElementById('tokenTotal');
+
+    let provider = 'fake';
+    let mode = 'new_blog';
+    let running = false;
+    let phaseStartTimes = {};
+    let totalPhases = 0;
+    let completedPhases = 0;
+    let totalTokens = 0;
+    // Track which context keys appeared after each phase, and their agent logs
+    let prevContextKeys = new Set();
+    let phaseAttributions = {}; // phaseIndex → { agentLogs, isDebate, phaseName }
+
+    // Toggle buttons
+    function setupToggle(container, onChange) {
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          onChange(btn.dataset.value);
+        });
+      });
+    }
+
+    setupToggle(providerToggle, v => { provider = v; });
+    setupToggle(modeToggle, v => { mode = v; });
+
+    // Render phase list
+    function renderPhases(phases) {
+      phaseList.innerHTML = '';
+      totalPhases = phases.length;
+      completedPhases = 0;
+      phaseCounter.textContent = `0 / ${totalPhases}`;
+
+      const descriptions = PHASE_DESCRIPTIONS[mode] || PHASE_DESCRIPTIONS.new_blog;
+
+      phases.forEach((p, i) => {
+        const desc = descriptions[p.phase] || '';
+        const div = document.createElement('div');
+        div.className = 'phase pending';
+        div.id = `phase-${i}`;
+        div.innerHTML = `
+          <div class="phase-top">
+            <div class="phase-indicator">${i + 1}</div>
+            <div class="phase-info">
+              <div class="phase-name">${p.name}</div>
+              <div class="phase-meta">
+                <span class="phase-time" id="phase-time-${i}"></span>
+              </div>
+            </div>
+          </div>
+          <div class="phase-description">${desc}</div>
+        `;
+        div.addEventListener('click', () => {
+          // Toggle description visibility on click for completed/pending phases
+          if (!div.classList.contains('in-progress')) {
+            div.classList.toggle('active-detail');
+          }
+        });
+        phaseList.appendChild(div);
+      });
+    }
+
+    // Update phase status
+    function setPhaseStatus(index, status) {
+      const el = document.getElementById(`phase-${index}`);
+      if (!el) return;
+
+      // Remove active-detail if was manually toggled
+      el.classList.remove('active-detail');
+      el.className = `phase ${status}`;
+
+      const indicator = el.querySelector('.phase-indicator');
+      if (status === 'complete') {
+        indicator.innerHTML = '&#10003;';
+        completedPhases = Math.max(completedPhases, index + 1);
+        phaseCounter.textContent = `${completedPhases} / ${totalPhases}`;
+
+        const pct = (completedPhases / totalPhases) * 100;
+        progressFill.style.width = pct + '%';
+      }
+      else if (status === 'failed') indicator.textContent = '!';
+      else if (status === 'in-progress') indicator.innerHTML = '&#9679;';
+
+      if (status === 'in-progress') {
+        phaseStartTimes[index] = Date.now();
+
+        // Update banner
+        const descriptions = PHASE_DESCRIPTIONS[mode] || PHASE_DESCRIPTIONS.new_blog;
+        const phaseEl = el.querySelector('.phase-name');
+        const desc = descriptions[index] || phaseEl?.textContent || '';
+        bannerText.textContent = desc;
+        currentStepBanner.classList.add('visible');
+
+        // Scroll phase into view
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      if (status === 'complete' && phaseStartTimes[index]) {
+        const elapsed = Date.now() - phaseStartTimes[index];
+        const timeEl = document.getElementById(`phase-time-${index}`);
+        if (timeEl) timeEl.textContent = formatElapsed(elapsed);
+      }
+    }
+
+    function formatElapsed(ms) {
+      if (ms < 1000) return ms + 'ms';
+      return (ms / 1000).toFixed(1) + 's';
+    }
+
+    // Render context
+    const seenKeys = new Set();
+
+    function buildAttributionHtml(agentLogs, isDebate) {
+      if (!isDebate || !agentLogs || agentLogs.length === 0) {
+        return `<div class="agent-pills"><span class="agent-pill automated">Automated step — no LLM agents</span></div>`;
+      }
+
+      // Deduplicate by agentId, sum tokens per agent
+      const agentMap = {};
+      for (const log of agentLogs) {
+        if (!agentMap[log.agentId]) agentMap[log.agentId] = { inputTokens: 0, outputTokens: 0, calls: 0 };
+        agentMap[log.agentId].calls++;
+        agentMap[log.agentId].inputTokens += log.tokenUsage?.inputTokens ?? 0;
+        agentMap[log.agentId].outputTokens += log.tokenUsage?.outputTokens ?? 0;
+      }
+
+      const pills = Object.entries(agentMap).map(([id, usage]) => {
+        const meta = AGENT_META[id] || { name: id.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), tier: 2 };
+        const tierClass = meta.tier === 1 ? 'tier-1' : 'tier-2';
+        const totalTok = usage.inputTokens + usage.outputTokens;
+        const tokLabel = totalTok > 0 ? ` · ${formatTokens(totalTok)}` : '';
+        const callLabel = usage.calls > 1 ? ` ×${usage.calls}` : '';
+        return `<span class="agent-pill ${tierClass}">${meta.name}${callLabel}${tokLabel}</span>`;
+      }).join('');
+
+      return `<div class="agent-pills">${pills}</div>`;
+    }
+
+    function renderContext(context, agentLogs, isDebate, phaseName) {
+      if (!context) return;
+      contextEmpty.style.display = 'none';
+
+      const newKeys = [];
+      Object.entries(context).forEach(([key, value]) => {
+        if (value === null || value === undefined) return;
+        if (!prevContextKeys.has(key)) newKeys.push(key);
+      });
+
+      // Update prevContextKeys
+      Object.keys(context).forEach(k => prevContextKeys.add(k));
+
+      Object.entries(context).forEach(([key, value]) => {
+        if (value === null || value === undefined) return;
+        const label = CONTEXT_LABELS[key] || key;
+        const isNew = newKeys.includes(key);
+
+        if (seenKeys.has(key)) {
+          const body = document.querySelector(`#ctx-${key} .context-slot-body`);
+          if (body) body.textContent = formatValue(value);
+          return;
+        }
+
+        seenKeys.add(key);
+
+        // Compute slot-level token sum from agentLogs
+        let slotTokens = 0;
+        if (agentLogs) {
+          for (const log of agentLogs) {
+            slotTokens += (log.tokenUsage?.inputTokens ?? 0) + (log.tokenUsage?.outputTokens ?? 0);
+          }
+        }
+        const slotTokenLabel = slotTokens > 0 ? `${formatTokens(slotTokens)} tokens` : '';
+
+        const phaseLabel = phaseName ? `From: ${phaseName}` : '';
+        const attributionHtml = buildAttributionHtml(agentLogs, isDebate);
+
+        const slot = document.createElement('div');
+        slot.className = 'context-slot';
+        slot.id = `ctx-${key}`;
+        slot.innerHTML = `
+          <div class="context-slot-header" onclick="this.parentElement.classList.toggle('collapsed')">
+            <div class="context-slot-header-top">
+              <span>${label}</span>
+              <div style="display:flex;gap:8px;align-items:center">
+                ${slotTokenLabel ? `<span class="slot-tokens">${slotTokenLabel}</span>` : ''}
+                <span class="arrow">&#9660;</span>
+              </div>
+            </div>
+            <div class="attribution">
+              ${phaseLabel ? `<div style="margin-bottom:2px;color:var(--text-muted)">${phaseLabel}</div>` : ''}
+              ${attributionHtml}
+            </div>
+          </div>
+          <div class="context-slot-body">${formatValue(value)}</div>
+        `;
+        contextSlots.appendChild(slot);
+      });
+    }
+
+    function formatValue(value) {
+      if (typeof value === 'string') return escapeHtml(value);
+      return escapeHtml(JSON.stringify(value, null, 2));
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function formatTokens(n) {
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+      return n.toString();
+    }
+
+    function updateTokenDisplay() {
+      if (totalTokens > 0) {
+        tokenCount.textContent = formatTokens(totalTokens);
+        tokenTotal.classList.add('has-tokens');
+      }
+    }
+
+    // Reset UI
+    function resetUI() {
+      phaseList.innerHTML = '';
+      contextSlots.innerHTML = '';
+      contextEmpty.style.display = 'block';
+      seenKeys.clear();
+      phaseStartTimes = {};
+      completedPhases = 0;
+      totalPhases = 0;
+      totalTokens = 0;
+      prevContextKeys = new Set();
+      phaseAttributions = {};
+      phaseCounter.textContent = '';
+      statusText.textContent = 'Ready';
+      statusText.className = 'status-text';
+      currentStepBanner.classList.remove('visible');
+      progressFill.style.width = '0%';
+      progressFill.className = 'progress-fill';
+      tokenCount.textContent = '—';
+      tokenTotal.classList.remove('has-tokens');
+    }
+
+    // Run pipeline
+    runBtn.addEventListener('click', async () => {
+      if (running) return;
+      running = true;
+      runBtn.disabled = true;
+      resetUI();
+
+      statusText.textContent = 'Starting pipeline...';
+      statusText.className = 'status-text running';
+
+      try {
+        const res = await fetch(`/api/run?mode=${provider}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            clientId: clientIdInput.value,
+            executionMode: mode,
+          }),
+        });
+
+        const { runId, phases } = await res.json();
+
+        renderPhases(phases);
+        setPhaseStatus(0, 'in-progress');
+        statusText.textContent = `Step 1 of ${phases.length}`;
+
+        const eventSource = new EventSource(`/api/events/${runId}`);
+
+        eventSource.addEventListener('phase-start', (e) => {
+          const data = JSON.parse(e.data);
+          setPhaseStatus(data.phase, 'in-progress');
+          statusText.textContent = `Step ${data.phase + 1} of ${data.total}`;
+        });
+
+        eventSource.addEventListener('phase-complete', (e) => {
+          const data = JSON.parse(e.data);
+          setPhaseStatus(data.phase, 'complete');
+
+          // Accumulate token total from this phase's agent logs
+          if (data.agentLogs) {
+            for (const log of data.agentLogs) {
+              totalTokens += (log.tokenUsage?.inputTokens ?? 0) + (log.tokenUsage?.outputTokens ?? 0);
+            }
+            updateTokenDisplay();
+          }
+
+          renderContext(data.context, data.agentLogs, data.isDebate, data.name);
+        });
+
+        eventSource.addEventListener('run-complete', (e) => {
+          const data = JSON.parse(e.data);
+          statusText.textContent = 'All steps completed successfully';
+          statusText.className = 'status-text completed';
+          progressFill.style.width = '100%';
+          progressFill.classList.add('complete');
+          currentStepBanner.classList.remove('visible');
+          renderContext(data.context, [], false, null);
+          eventSource.close();
+          running = false;
+          runBtn.disabled = false;
+        });
+
+        eventSource.addEventListener('run-failed', (e) => {
+          const data = JSON.parse(e.data);
+          statusText.textContent = `Failed: ${data.reason}`;
+          statusText.className = 'status-text failed';
+          progressFill.classList.add('failed');
+          currentStepBanner.classList.remove('visible');
+          eventSource.close();
+          running = false;
+          runBtn.disabled = false;
+        });
+
+        eventSource.onerror = () => {
+          statusText.textContent = 'Connection lost';
+          statusText.className = 'status-text failed';
+          currentStepBanner.classList.remove('visible');
+          eventSource.close();
+          running = false;
+          runBtn.disabled = false;
+        };
+
+      } catch (err) {
+        statusText.textContent = `Error: ${err.message}`;
+        statusText.className = 'status-text failed';
+        running = false;
+        runBtn.disabled = false;
+      }
+    });
+  </script>
+
+</body>
+</html>
