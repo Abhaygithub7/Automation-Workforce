@@ -1,4 +1,4 @@
-# 🧠 MergeFlow — AI Blog Workforce Engine
+# AI Blog Workforce Engine
 
 > **10-agent multi-LLM debate engine** that writes SEO-optimized blog posts using structured argumentation, brand intelligence from Supabase ROM, and a real-time dashboard.
 
